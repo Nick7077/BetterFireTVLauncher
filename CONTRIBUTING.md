@@ -25,6 +25,9 @@ adb logcat -s HomeWatcher InputPlayer              # Home-button service and HDM
 adb exec-out screencap -p > home.png      # grab a screenshot of the TV
 ```
 
+To refresh the README pictures, run `./scripts/capture-screenshots.sh`. It walks through the home
+screen with remote key presses and saves screenshots and a short clip in `docs/screenshots/`.
+
 Please keep changes small and focused, test them on a real Fire TV when you can, and say in the
 pull request which device and Fire OS version you tried.
 

@@ -158,6 +158,8 @@ That's expected: Amazon's quick-settings panel can only be opened by Amazon's ow
 
 ## How the Home button works
 
+![The Home button goes to a small accessibility service, which opens Quick Launcher and skips Amazon's home screen](docs/how-it-works.svg)
+
 Fire OS ignores third-party home screens, so Quick Launcher uses an accessibility service. It
 watches for exactly two things: the Home key, and Amazon's home screen coming to the front. When
 either happens, it opens Quick Launcher instead. It can't read what's on screen, it ignores every
