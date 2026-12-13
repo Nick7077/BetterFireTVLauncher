@@ -31,4 +31,7 @@
     <string name="input_standby">Standby</string>
     <string name="input_failed">Could not switch to that input</string>
     <string name="launch_failed">Could not open %1$s</string>
+
+    <string name="setup_hint">The Home button still opens Amazon\'s screen. Select to set it up, or hold to hide this tip.</string>
+    <string name="setup_unavailable">Run the setup script from github.com/Nick7077/FireTVLauncher to turn on the Home button.</string>
 </resources>

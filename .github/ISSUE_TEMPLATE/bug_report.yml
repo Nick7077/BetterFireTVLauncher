@@ -1,0 +1,45 @@
+name: Bug report
+description: Something on the home screen or the Home button doesn't work right
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what you saw instead.
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Fire TV model
+      placeholder: e.g. Insignia 4K Fire TV, Fire TV Stick 4K Max
+    validations:
+      required: true
+  - type: input
+    id: fireos
+    attributes:
+      label: Fire OS version
+      description: Settings > My Fire TV > About > Fire TV OS
+      placeholder: e.g. Fire OS 8.1.0.3
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Quick Launcher version
+      description: From the release you installed, or "built from main".
+  - type: dropdown
+    id: home
+    attributes:
+      label: Is the Home-button service on?
+      options:
+        - "Yes"
+        - "No"
+        - "Not sure"
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs (optional)
+      description: "If you use ADB: adb logcat -d | grep -iE 'HomeWatcher|InputPlayer|tvlauncher'"
+      render: text

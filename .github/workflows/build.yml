@@ -1,0 +1,87 @@
+name: Build
+
+# Every push and pull request builds the APK and keeps it as a downloadable artifact.
+# Pushing a version tag such as v1.2.0 also publishes a GitHub release with the APK attached.
+on:
+  push:
+    branches: [main]
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Work out the version
+        id: version
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            echo "name=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+          else
+            echo "name=0.0.0-dev.${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up the release signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.QL_KEYSTORE_BASE64 }}
+        run: |
+          if [[ -n "$KEYSTORE_BASE64" ]]; then
+            echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.jks"
+            echo "QL_KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+          elif [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            echo "::error::Releases need a fixed signing key, or every update would have to be uninstalled first. Add the QL_KEYSTORE_* secrets (see CONTRIBUTING.md)."
+            exit 1
+          else
+            echo "::notice::No signing key secrets, so this APK is signed with a throwaway debug key."
+          fi
+
+      - name: Build
+        env:
+          QL_KEYSTORE_PASSWORD: ${{ secrets.QL_KEYSTORE_PASSWORD }}
+          QL_KEY_ALIAS: ${{ secrets.QL_KEY_ALIAS }}
+          QL_KEY_PASSWORD: ${{ secrets.QL_KEY_PASSWORD }}
+        run: ./gradlew assembleRelease -PversionName=${{ steps.version.outputs.name }} --console=plain
+
+      - name: Name the APK
+        run: cp app/build/outputs/apk/release/app-release.apk QuickLauncher.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: QuickLauncher-${{ steps.version.outputs.name }}
+          path: QuickLauncher.apk
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: QuickLauncher-*
+          merge-multiple: true
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          cp QuickLauncher.apk "QuickLauncher-$version.apk"
+          # QuickLauncher.apk keeps the same name in every release, so
+          # .../releases/latest/download/QuickLauncher.apk always points at the newest one.
+          gh release create "$GITHUB_REF_NAME" QuickLauncher.apk "QuickLauncher-$version.apk" \
+            --repo "$GITHUB_REPOSITORY" --title "Quick Launcher $version" --generate-notes
