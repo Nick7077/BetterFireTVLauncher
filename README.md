@@ -2,6 +2,7 @@
 
 [![Build](https://github.com/Nick7077/FireTVLauncher/actions/workflows/build.yml/badge.svg)](https://github.com/Nick7077/FireTVLauncher/actions/workflows/build.yml)
 [![Latest release](https://img.shields.io/github/v/release/Nick7077/FireTVLauncher?label=download)](https://github.com/Nick7077/FireTVLauncher/releases/latest)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 **A fast, clean, ad-free home screen for Fire TV.** Press Home and get your apps and HDMI inputs,
 not a wall of sponsored rows.
@@ -180,3 +181,8 @@ Or build and install on your TV in one step with `./deploy.sh --tv <ip>` (macOS/
 - `v1-grid`: the original simple grid launcher
 - `v2-modern`: redesigned home with sections, colored cards and the options panel
 - `v1.0.0` and later: published releases, see [Releases](https://github.com/Nick7077/FireTVLauncher/releases)
+
+## License
+
+Quick Launcher is open source under the [MIT License](LICENSE). You're free to use, change and
+share it.
