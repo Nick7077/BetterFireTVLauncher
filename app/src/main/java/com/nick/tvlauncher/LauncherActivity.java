@@ -1,5 +1,6 @@
 package com.nick.tvlauncher;
 
+import android.accessibilityservice.AccessibilityServiceInfo;
 import android.animation.ArgbEvaluator;
 import android.animation.ValueAnimator;
 import android.app.Activity;
@@ -8,6 +9,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.pm.ServiceInfo;
 import android.graphics.Outline;
 import android.graphics.Rect;
 import android.graphics.drawable.GradientDrawable;
@@ -19,6 +21,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewOutlineProvider;
+import android.view.accessibility.AccessibilityManager;
 import android.view.animation.DecelerateInterpolator;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -245,6 +248,47 @@ public class LauncherActivity extends Activity implements HomeAdapter.Listener {
     @Override
     public void onSettings() {
         tryStart(AppRepository.settingsIntent(getPackageManager()), getString(R.string.settings));
+    }
+
+    @Override
+    public boolean shouldShowSetupHint() {
+        return !repo.isSetupHintDismissed() && !isHomeWatcherRunning();
+    }
+
+    @Override
+    public void onSetupHint() {
+        Intent intent = new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        try {
+            startActivity(intent);
+        } catch (ActivityNotFoundException | SecurityException e) {
+            Toast.makeText(this, R.string.setup_unavailable, Toast.LENGTH_LONG).show();
+        }
+    }
+
+    @Override
+    public void onDismissSetupHint() {
+        repo.dismissSetupHint();
+        adapter.refreshHeader();
+        list.post(this::focusFirstCard);
+    }
+
+    /**
+     * True when the Home-button service is bound. The accessibility manager only lists
+     * running services, so this also catches the service being dropped by an app update.
+     */
+    private boolean isHomeWatcherRunning() {
+        AccessibilityManager am = getSystemService(AccessibilityManager.class);
+        if (am == null) return false;
+        for (AccessibilityServiceInfo info : am.getEnabledAccessibilityServiceList(
+                AccessibilityServiceInfo.FEEDBACK_ALL_MASK)) {
+            ServiceInfo si = info.getResolveInfo() != null ? info.getResolveInfo().serviceInfo : null;
+            if (si != null && getPackageName().equals(si.packageName)
+                    && HomeWatcherService.class.getName().equals(si.name)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override

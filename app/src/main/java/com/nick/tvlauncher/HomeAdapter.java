@@ -26,6 +26,13 @@ final class HomeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
     interface Listener extends CardHolder.Listener {
         void onSettings();
+
+        /** Whether to show the first-run tip about setting up the Home button. */
+        boolean shouldShowSetupHint();
+
+        void onSetupHint();
+
+        void onDismissSetupHint();
     }
 
     private static final class Item {
@@ -77,7 +84,7 @@ final class HomeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         notifyDataSetChanged();
     }
 
-    /** Re-renders the header so the greeting follows the time of day. */
+    /** Re-renders the header so the greeting and setup tip follow the time of day and setup. */
     void refreshHeader() {
         if (!items.isEmpty()) notifyItemChanged(0);
     }
@@ -109,6 +116,12 @@ final class HomeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
             case TYPE_HEADER: {
                 View header = inflater.inflate(R.layout.item_header, parent, false);
                 header.findViewById(R.id.settings_button).setOnClickListener(b -> listener.onSettings());
+                View hint = header.findViewById(R.id.setup_hint);
+                hint.setOnClickListener(b -> listener.onSetupHint());
+                hint.setOnLongClickListener(b -> {
+                    listener.onDismissSetupHint();
+                    return true;
+                });
                 return new Holder(header);
             }
             case TYPE_TITLE:
@@ -132,6 +145,8 @@ final class HomeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         switch (item.type) {
             case TYPE_HEADER:
                 ((TextView) v.findViewById(R.id.greeting)).setText(greeting());
+                v.findViewById(R.id.setup_hint).setVisibility(
+                        listener.shouldShowSetupHint() ? View.VISIBLE : View.GONE);
                 break;
             case TYPE_TITLE:
                 ((TextView) v).setText(item.title);

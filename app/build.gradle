@@ -2,6 +2,23 @@ plugins {
     id 'com.android.application'
 }
 
+// Release builds take their version from -PversionName=1.2.3 (the CI passes the git tag).
+def appVersionName = (project.findProperty('versionName') ?: '1.0.0').toString()
+def appVersionCode = {
+    def m = appVersionName =~ /^(\d+)\.(\d+)\.(\d+)/
+    def code = m.find() ? m.group(1).toInteger() * 10000 + m.group(2).toInteger() * 100 + m.group(3).toInteger() : 1
+    Math.max(code, 1)
+}()
+
+// Release signing key, from keystore.properties (local, not committed) or environment
+// variables (CI secrets). Without one, release builds fall back to the debug key so they
+// can still be sideloaded.
+def keystoreProps = new Properties()
+def keystorePropsFile = rootProject.file('keystore.properties')
+if (keystorePropsFile.exists()) keystorePropsFile.withInputStream { keystoreProps.load(it) }
+def signingValue = { String key, String env -> keystoreProps.getProperty(key) ?: System.getenv(env) }
+def releaseStoreFile = signingValue('storeFile', 'QL_KEYSTORE_FILE')
+
 android {
     namespace 'com.nick.tvlauncher'
     compileSdk 35
@@ -11,8 +28,19 @@ android {
         // Fire OS 7 = API 28, Fire OS 8 = API 30
         minSdk 25
         targetSdk 30
-        versionCode 1
-        versionName '1.0'
+        versionCode appVersionCode
+        versionName appVersionName
+    }
+
+    signingConfigs {
+        if (releaseStoreFile) {
+            release {
+                storeFile rootProject.file(releaseStoreFile)
+                storePassword signingValue('storePassword', 'QL_KEYSTORE_PASSWORD')
+                keyAlias signingValue('keyAlias', 'QL_KEY_ALIAS')
+                keyPassword signingValue('keyPassword', 'QL_KEY_PASSWORD')
+            }
+        }
     }
 
     buildTypes {
@@ -20,14 +48,19 @@ android {
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
-            // Signed with the debug key so it can be sideloaded without a keystore.
-            signingConfig signingConfigs.debug
+            signingConfig releaseStoreFile ? signingConfigs.release : signingConfigs.debug
         }
     }
 
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        // Sideloaded onto Fire OS 8 (API 30), not published on Google Play, so Play's
+        // target SDK deadline does not apply and must not fail release builds.
+        disable 'ExpiredTargetSdkVersion'
     }
 }
 

@@ -226,6 +226,14 @@ final class AppRepository {
         return new Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
     }
 
+    boolean isSetupHintDismissed() {
+        return prefs.getBoolean("setup_hint_dismissed", false);
+    }
+
+    void dismissSetupHint() {
+        prefs.edit().putBoolean("setup_hint_dismissed", true).apply();
+    }
+
     void recordLaunch(String key) {
         prefs.edit().putInt("count_" + key, launchCount(key) + 1).apply();
     }

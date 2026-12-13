@@ -1,0 +1,11 @@
+name: Feature idea
+description: Suggest something that would make the home screen better
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like?
+      description: Describe what you'd want and why it would help on your TV.
+    validations:
+      required: true

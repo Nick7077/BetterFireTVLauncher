@@ -4,3 +4,16 @@ local.properties
 *.iml
 .idea/
 backups/
+
+# Signing keys and their passwords never belong in the repo.
+*.jks
+*.keystore
+keystore.properties
+
+# Local deploy settings and build outputs.
+.tv-address
+*.apk
+captures/
+.externalNativeBuild/
+.cxx/
+.DS_Store

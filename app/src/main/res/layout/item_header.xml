@@ -51,6 +51,24 @@
                 android:textColor="@color/text_dim"
                 android:textSize="18sp" />
         </LinearLayout>
+
+        <!-- First-run tip, shown until the Home-button service is running or dismissed. -->
+        <TextView
+            android:id="@+id/setup_hint"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/option_item_bg"
+            android:clickable="true"
+            android:focusable="true"
+            android:paddingStart="16dp"
+            android:paddingTop="8dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="8dp"
+            android:text="@string/setup_hint"
+            android:textColor="@color/option_item_text"
+            android:textSize="14sp"
+            android:visibility="gone" />
     </LinearLayout>
 
     <TextView
