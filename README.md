@@ -1,7 +1,7 @@
 # Quick Launcher for Fire TV
 
-[![Build](https://github.com/Nick7077/FireTVLauncher/actions/workflows/build.yml/badge.svg)](https://github.com/Nick7077/FireTVLauncher/actions/workflows/build.yml)
-[![Latest release](https://img.shields.io/github/v/release/Nick7077/FireTVLauncher?label=download)](https://github.com/Nick7077/FireTVLauncher/releases/latest)
+[![Build](https://github.com/Nick7077/BetterFireTVLauncher/actions/workflows/build.yml/badge.svg)](https://github.com/Nick7077/BetterFireTVLauncher/actions/workflows/build.yml)
+[![Latest release](https://img.shields.io/github/v/release/Nick7077/BetterFireTVLauncher?label=download)](https://github.com/Nick7077/BetterFireTVLauncher/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 **A fast, clean, ad-free home screen for Fire TV.** Press Home and get your apps and HDMI inputs,
@@ -45,7 +45,7 @@ Launcher, and point the Home button at it. Pick whichever install path suits you
 3. Open Downloader and enter this address:
 
    ```
-   https://github.com/Nick7077/FireTVLauncher/releases/latest/download/QuickLauncher.apk
+   https://github.com/Nick7077/BetterFireTVLauncher/releases/latest/download/QuickLauncher.apk
    ```
 
 4. Choose **Install**, then **Open**.
@@ -68,7 +68,7 @@ This installs the app and sets up the Home button in one go.
    - **macOS:** `brew install android-platform-tools`
    - **Linux:** `sudo apt install adb` (Debian/Ubuntu) or `sudo dnf install android-tools` (Fedora)
 2. Download this repository (green **Code** button > **Download ZIP**) and unzip it, or `git clone` it.
-3. Download `QuickLauncher.apk` from the [latest release](https://github.com/Nick7077/FireTVLauncher/releases/latest)
+3. Download `QuickLauncher.apk` from the [latest release](https://github.com/Nick7077/BetterFireTVLauncher/releases/latest)
    into that folder.
 4. Open a terminal in the folder and run:
 
@@ -182,7 +182,7 @@ Or build and install on your TV in one step with `./deploy.sh --tv <ip>` (macOS/
 
 - `v1-grid`: the original simple grid launcher
 - `v2-modern`: redesigned home with sections, colored cards and the options panel
-- `v1.0.0` and later: published releases, see [Releases](https://github.com/Nick7077/FireTVLauncher/releases)
+- `v1.0.0` and later: published releases, see [Releases](https://github.com/Nick7077/BetterFireTVLauncher/releases)
 
 ## License
 
